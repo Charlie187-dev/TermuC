@@ -22,6 +22,12 @@ public class FileHelper {
 		exts.add("java");
 		exts.add("js");
         exts.add("json");
+        exts.add("lua");
+        exts.add("xml");
+        exts.add("html");
+        exts.add("htm");
+        exts.add("svg");
+        exts.add("smali");
 		CODE_EXTENS = exts;
 	}
 

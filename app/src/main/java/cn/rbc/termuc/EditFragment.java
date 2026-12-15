@@ -11,6 +11,7 @@ import android.widget.*;
 import cn.rbc.codeeditor.common.*;
 import cn.rbc.codeeditor.lang.*;
 import cn.rbc.codeeditor.lang.c.*;
+import cn.rbc.codeeditor.lang.xml.XMLLanguage;
 import cn.rbc.codeeditor.util.*;
 import cn.rbc.codeeditor.view.*;
 import java.io.*;
@@ -29,10 +30,13 @@ TextEditor.OnEditedListener {
     TYPE_JAVA = 4,
     TYPE_JAVASCRIPT = 8,
     TYPE_JSON = 16,
-	TYPE_HEADER = 32,
+    TYPE_LUA = 32,
+    TYPE_XML = 64,
+    TYPE_SMALI = 128,
+	TYPE_HEADER = 0x100,
 	TYPE_TXT = 0,
 	TYPE_BLOB = 0x80000000,
-	TYPE_MASK = TYPE_HEADER - 1;
+	TYPE_MASK = 0xFF;
     private final static int ACTION_BASE_ID = 0x80000000;
 	final static String FL = "f", TP = "t", TS = "s", VS = "v";
 	private File fl;
@@ -143,6 +147,15 @@ TextEditor.OnEditedListener {
         } else if (tp == TYPE_JSON) {
             C = null;
             TextEditor.setLanguage(LanguageJson.getInstance());
+        } else if (tp == TYPE_LUA) {
+            C = null;
+            TextEditor.setLanguage(LanguageLua.getInstance());
+        } else if (tp == TYPE_XML) {
+            C = null;
+            TextEditor.setLanguage(XMLLanguage.getInstance());
+        } else if (tp == TYPE_SMALI) {
+            C = null;
+            TextEditor.setLanguage(LanguageSmali.getInstance());
         } else {
             C = null;
             TextEditor.setLanguage(LanguageNonProg.getInstance());
@@ -403,6 +416,15 @@ TextEditor.OnEditedListener {
                 return TYPE_JAVASCRIPT | TYPE_HEADER;
             case "json":
                 return TYPE_JSON | TYPE_HEADER;
+            case "lua":
+                return TYPE_LUA | TYPE_HEADER;
+            case "xml":
+            case "html":
+            case "htm":
+            case "svg":
+                return TYPE_XML | TYPE_HEADER;
+            case "smali":
+                return TYPE_SMALI | TYPE_HEADER;
         }
         if (Utils.isBlob(pwd))
             return TYPE_BLOB;
