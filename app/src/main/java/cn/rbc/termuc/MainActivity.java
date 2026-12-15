@@ -137,12 +137,16 @@ HeaderAdapter.OnChangedListener, View.OnLayoutChangeListener {
 		mSearchAction = new SearchAction(this);
 		final int sdk = android.os.Build.VERSION.SDK_INT;
 		String[] s = null;
+		boolean defer = false;
 		if (sdk >= android.os.Build.VERSION_CODES.R) {
 			if (!Environment.isExternalStorageManager()) {
 				Intent it = new Intent();
 				it.setAction(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
 				it.setData(Uri.parse("package:" + getPackageName()));
 				startActivityForResult(it, ACCESS_FILE);
+				// Two stacked system prompts make the permission dialog
+				// untouchable, so ask for the Termux permission on return.
+				defer = true;
 			}
 			s = new String[]{Utils.PERM_EXEC};
 		} else if (sdk >= android.os.Build.VERSION_CODES.M)
@@ -151,7 +155,7 @@ HeaderAdapter.OnChangedListener, View.OnLayoutChangeListener {
 					READ_EXTERNAL_STORAGE,
 					WRITE_EXTERNAL_STORAGE,
 				};
-		if (s != null)
+		if (s != null && !defer)
 			requestPermissions(s, PackageManager.PERMISSION_GRANTED);
 		if (pref.getBoolean(INITAPP, true))
 			Utils.initBack(this, false);
@@ -826,6 +830,8 @@ HeaderAdapter.OnChangedListener, View.OnLayoutChangeListener {
 			case ACCESS_FILE:
 				if (resultCode == RESULT_OK)
 					refresh();
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+					requestPermissions(new String[]{Utils.PERM_EXEC}, PackageManager.PERMISSION_GRANTED);
 				break;
             case SHOW_FLOATING:
                 reqCode = requestCode;
